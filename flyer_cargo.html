@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>TRACE — Cargo Theft Intelligence</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&family=Share+Tech+Mono&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  @page { size: letter; margin: 0; }
+
+  body {
+    font-family: 'Exo 2', sans-serif;
+    color: #c8d6e5;
+    background: #080c14;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page {
+    width: 8.5in;
+    height: 11in;
+    padding: 0;
+    page-break-after: always;
+    position: relative;
+    overflow: hidden;
+    background: #080c14;
+  }
+  .page:last-child { page-break-after: avoid; }
+
+  /* ── Shared ─────────────────────────────────────── */
+
+  .page-content {
+    position: relative;
+    z-index: 1;
+    padding: 0.5in 0.6in 0.45in 0.6in;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .grad-bg {
+    background: linear-gradient(170deg, #080c14 0%, #0a1628 40%, #0d1f35 70%, #081220 100%);
+    position: relative;
+  }
+  .grad-bg::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(255,160,40,.05) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(255,160,40,.03) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  /* Colors — cargo orange */
+  :root {
+    --accent: #ffa028;
+    --accent-dim: rgba(255,160,40,.15);
+    --accent-glow: rgba(255,160,40,.06);
+    --accent-border: rgba(255,160,40,.2);
+    --accent-border-dim: rgba(255,160,40,.1);
+  }
+
+  /* Logo bar */
+  .logo-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.2in;
+    padding-bottom: 0.1in;
+    border-bottom: 1px solid var(--accent-border);
+  }
+  .logo-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-hex svg { width: 38px; height: 38px; }
+  .logo-text {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    letter-spacing: 6px;
+    color: #ffffff;
+  }
+  .logo-tag {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 8.5px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: -2px;
+  }
+  .logo-right {
+    text-align: right;
+    font-size: 8px;
+    color: #5a7a9a;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .section-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .accent-line {
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin: 0.15in 0 0.2in;
+  }
+
+  .two-col {
+    display: flex;
+    gap: 0.3in;
+  }
+  .col { flex: 1; }
+
+  .hex-svg { width: 38px; height: 38px; }
+  .hex-svg-sm { width: 28px; height: 28px; }
+
+  .page-footer {
+    margin-top: auto;
+    padding-top: 0.1in;
+    border-top: 1px solid var(--accent-border-dim);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 7.5px;
+    color: #3a5570;
+    letter-spacing: .5px;
+  }
+
+  /* ── Page 1: The Hook ───────────────────────────── */
+
+  .hero { margin: 0.15in 0 0.15in; }
+  .hero h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 36px;
+    color: #ffffff;
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub {
+    font-size: 13px;
+    color: #8899aa;
+    line-height: 1.55;
+    max-width: 5.5in;
+  }
+
+  .problem-card {
+    background: rgba(255,160,40,.03);
+    border: 1px solid rgba(255,160,40,.12);
+    border-radius: 6px;
+    padding: 16px 18px;
+  }
+  .problem-card ul {
+    list-style: none;
+    font-size: 11.5px;
+    line-height: 1.7;
+    color: #a0b0c0;
+  }
+  .problem-card li::before {
+    content: '▸ ';
+    color: #ff4466;
+    font-weight: 600;
+  }
+
+  .solution-card {
+    background: rgba(255,160,40,.05);
+    border: 1px solid rgba(255,160,40,.15);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 16px 18px;
+  }
+  .solution-card p {
+    font-size: 11.5px;
+    line-height: 1.65;
+    color: #b0c4d8;
+  }
+  .solution-card .callout {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 6px;
+  }
+
+  .own-data-hero {
+    background: linear-gradient(135deg, rgba(255,160,40,.06), rgba(120,60,0,.06));
+    border: 1px solid var(--accent-border);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 18px 22px;
+    margin-top: 0.2in;
+  }
+  .own-data-hero h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    color: #ffffff;
+    margin-bottom: 6px;
+  }
+  .own-data-hero p {
+    font-size: 11.5px;
+    color: #a0b4c8;
+    line-height: 1.6;
+  }
+
+  .p1-quote {
+    text-align: center;
+    margin-top: 0.2in;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: rgba(255,160,40,.45);
+    font-style: italic;
+    letter-spacing: .5px;
+  }
+
+  /* ── Page 2: How It Works ───────────────────────── */
+
+  .steps {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 0.2in;
+  }
+  .step {
+    flex: 1;
+    min-width: 1in;
+    background: rgba(255,160,40,.03);
+    border: 1px solid var(--accent-border-dim);
+    border-radius: 6px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+  .step-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 3px;
+  }
+  .step-text {
+    font-size: 9px;
+    color: #8899aa;
+    line-height: 1.4;
+  }
+
+  .info-box {
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--accent-border-dim);
+    border-radius: 6px;
+    padding: 16px 18px;
+    height: 100%;
+  }
+  .info-box h4 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+  }
+  .info-box p, .info-box ul {
+    font-size: 11px;
+    line-height: 1.65;
+    color: #8899aa;
+  }
+  .info-box ul { list-style: none; }
+  .info-box li::before {
+    content: '• ';
+    color: var(--accent);
+  }
+
+  .sec-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-top: 0.2in;
+  }
+  .sec-item {
+    background: rgba(255,255,255,.02);
+    border: 1px solid var(--accent-border-dim);
+    border-radius: 6px;
+    padding: 14px 14px;
+    text-align: center;
+  }
+  .sec-icon { font-size: 22px; margin-bottom: 6px; }
+  .sec-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 10.5px;
+    color: #e0e8f0;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 3px;
+  }
+  .sec-desc {
+    font-size: 9px;
+    color: #6688aa;
+    line-height: 1.4;
+  }
+
+  .sec-closing {
+    text-align: center;
+    font-size: 11px;
+    color: #5a7a9a;
+    margin-top: 0.15in;
+    font-style: italic;
+  }
+
+  /* ── Page 3: Features & LE ──────────────────────── */
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 0.2in;
+  }
+  .feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    background: rgba(255,160,40,.03);
+    border: 1px solid rgba(255,160,40,.08);
+    border-radius: 5px;
+    padding: 11px 13px;
+  }
+  .feature-check {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .feature-text {
+    font-size: 10px;
+    line-height: 1.5;
+    color: #b0c4d8;
+  }
+  .feature-text strong {
+    color: #e0e8f0;
+    font-weight: 600;
+  }
+
+  .tiers {
+    display: flex;
+    gap: 12px;
+    margin: 8px 0 0.2in;
+  }
+  .tier {
+    flex: 1;
+    border-radius: 6px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .tier-red {
+    background: rgba(255,68,102,.08);
+    border: 1px solid rgba(255,68,102,.25);
+  }
+  .tier-green {
+    background: rgba(0,200,100,.06);
+    border: 1px solid rgba(0,200,100,.2);
+  }
+  .tier-orange {
+    background: rgba(255,170,0,.06);
+    border: 1px solid rgba(255,170,0,.2);
+  }
+  .tier-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  .tier-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 12px;
+    color: #e0e8f0;
+  }
+  .tier-desc {
+    font-size: 9px;
+    color: #8899aa;
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  .le-section {
+    background: linear-gradient(135deg, rgba(255,160,40,.05), rgba(120,80,0,.05));
+    border: 1px solid var(--accent-border);
+    border-radius: 8px;
+    padding: 20px 22px;
+    margin-bottom: 0.15in;
+  }
+  .le-section h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: #ffffff;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .le-section h3 .badge {
+    font-size: 8px;
+    background: rgba(255,160,40,.15);
+    color: var(--accent);
+    padding: 2px 8px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+  .le-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .le-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .le-item-icon {
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .le-item p {
+    font-size: 10.5px;
+    color: #a0b4c8;
+    line-height: 1.55;
+  }
+  .le-item strong { color: #d0dae4; }
+
+  .callout-box {
+    background: rgba(255,160,40,.03);
+    border: 1px solid rgba(255,160,40,.12);
+    border-radius: 6px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .callout-box .cb-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .callout-box .cb-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 3px;
+  }
+  .callout-box p {
+    font-size: 10.5px;
+    color: #a0b4c8;
+    line-height: 1.55;
+  }
+
+  .callout-green {
+    border-color: rgba(10,143,79,.2);
+    background: rgba(10,143,79,.04);
+  }
+  .callout-green .cb-label { color: #0a8f4f; }
+
+  /* ── Page 4: Pricing & CTA ─────────────────────── */
+
+  .own-data-full {
+    background: linear-gradient(135deg, rgba(255,160,40,.06), rgba(120,60,0,.06));
+    border: 1px solid var(--accent-border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 22px 24px;
+    margin-bottom: 0.2in;
+  }
+  .own-data-full h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: #ffffff;
+    margin-bottom: 8px;
+  }
+  .own-data-full ul {
+    list-style: none;
+    font-size: 11.5px;
+    color: #a0b4c8;
+    line-height: 1.7;
+  }
+  .own-data-full li::before {
+    content: '✓ ';
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .pricing-row {
+    display: flex;
+    gap: 0.3in;
+    margin-bottom: 0.2in;
+  }
+  .price-box {
+    flex: 1;
+    background: linear-gradient(135deg, rgba(255,160,40,.07), rgba(120,60,0,.05));
+    border: 1px solid rgba(255,160,40,.25);
+    border-radius: 8px;
+    padding: 24px 26px;
+    text-align: center;
+  }
+  .price-amount {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 40px;
+    color: #ffffff;
+  }
+  .price-period {
+    font-size: 13px;
+    color: var(--accent);
+    margin-top: -2px;
+  }
+  .price-detail {
+    font-size: 10.5px;
+    color: #8899aa;
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  .trial-box {
+    flex: 1;
+    background: rgba(255,160,40,.03);
+    border: 1px solid rgba(255,160,40,.15);
+    border-radius: 8px;
+    padding: 24px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .trial-headline {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .trial-box ul {
+    list-style: none;
+    font-size: 11.5px;
+    color: #a0b4c8;
+    line-height: 1.7;
+  }
+  .trial-box li::before {
+    content: '✓ ';
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .who-section { margin-bottom: 0.2in; }
+  .who-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .who-item {
+    background: rgba(255,255,255,.02);
+    border: 1px solid rgba(255,160,40,.08);
+    border-radius: 5px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .who-item .who-icon { font-size: 18px; flex-shrink: 0; }
+  .who-item .who-text {
+    font-size: 10.5px;
+    color: #b0c4d8;
+    line-height: 1.5;
+  }
+  .who-item strong { color: #e0e8f0; }
+
+  .cta-footer {
+    margin-top: auto;
+    padding: 0.2in 0 0;
+    border-top: 1px solid var(--accent-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cta-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .cta-brand {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: #ffffff;
+    letter-spacing: 4px;
+  }
+  .cta-company {
+    font-size: 10px;
+    color: #5a7a9a;
+  }
+  .cta-right {
+    text-align: right;
+    font-size: 11px;
+    color: #8899aa;
+    line-height: 1.7;
+  }
+  .cta-right strong { color: var(--accent); font-size: 12px; }
+  .cta-closing {
+    text-align: center;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: rgba(255,255,255,.45);
+    font-style: italic;
+    margin-top: 0.15in;
+    letter-spacing: .5px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- PAGE 1 — THE HOOK                                                       -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<div class="page grad-bg">
+  <div class="page-content">
+
+    <div class="logo-bar">
+      <div class="logo-left">
+        <div class="logo-hex">
+          <svg class="hex-svg" viewBox="0 0 48 48" fill="none">
+            <polygon points="24,4 44,16 44,32 24,44 4,32 4,16" stroke="#ffa028" stroke-width="1.5" fill="none" opacity="0.5"/>
+            <polygon points="24,10 38,18 38,30 24,38 10,30 10,18" stroke="#ffa028" stroke-width="1" fill="none" opacity="0.6"/>
+            <circle cx="24" cy="24" r="5" fill="#ffa028" opacity="0.95"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-text">TRACE</div>
+          <div class="logo-tag">Targeted Retail &amp; Cargo Intelligence Engine</div>
+        </div>
+      </div>
+      <div class="logo-right">Cargo Theft<br/>Intelligence Platform</div>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero">
+      <h1>Stop Cargo Theft Before<br/><span>It Hits Your Bottom Line</span></h1>
+      <p class="hero-sub">
+        TRACE connects freight companies, brokers, and law enforcement on a shared intelligence network —
+        linking fictitious pickups, cloned trailers, and repeat offenders across the country in real time.
+        No more working in silos. No more losing loads.
+      </p>
+    </div>
+
+    <div class="accent-line"></div>
+
+    <!-- Problem / Solution -->
+    <div class="two-col">
+      <div class="col">
+        <div class="section-label">The Problem</div>
+        <div class="problem-card">
+          <ul>
+            <li>Cargo theft rings use fictitious pickups with cloned MC#s and CDLs</li>
+            <li>Cloned trailers with stolen or duplicated VINs disappear across state lines</li>
+            <li>Your theft data sits in a silo — you can't see patterns across carriers</li>
+            <li>By the time you coordinate with LE, the goods are fenced or destroyed</li>
+            <li>Traditional tools require surrendering your data to a third party</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="section-label">The Solution</div>
+        <div class="solution-card">
+          <div class="callout">You own your data. Period.</div>
+          <p>
+            TRACE is a secure Windows desktop application — not a cloud portal. Your cases, suspects,
+            evidence, and photos live on <strong style="color:#fff;">your machine</strong>, encrypted
+            with AES-256. Nothing is stored on our servers. The only thing that touches the network?
+            Anonymous, one-way cryptographic tokens that can never be reversed — even by us.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data ownership callout -->
+    <div class="own-data-hero">
+      <h3>Your Data Stays Yours — Even If You Leave</h3>
+      <p>
+        If you choose not to renew your license, <strong style="color:#fff;">you are not locked out.</strong>
+        Every case, photo, report, and piece of evidence stays on your machine — fully accessible, forever.
+        The only thing that stops is network matching. No hostage data. No export fees. No strings attached.
+        TRACE is a tool that works for you — not a trap.
+      </p>
+    </div>
+
+    <div class="p1-quote">"They're sharing intel. They're sharing trailers. Are you sharing back?"</div>
+
+    <div class="page-footer">
+      <span>TRACE by Intellect-LE, LLC</span>
+      <span>Page 1 of 4</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- PAGE 2 — HOW IT WORKS + SECURITY                                        -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<div class="page grad-bg">
+  <div class="page-content">
+
+    <div class="logo-bar">
+      <div class="logo-left">
+        <div class="logo-hex">
+          <svg class="hex-svg" viewBox="0 0 48 48" fill="none">
+            <polygon points="24,4 44,16 44,32 24,44 4,32 4,16" stroke="#ffa028" stroke-width="1.5" fill="none" opacity="0.5"/>
+            <polygon points="24,10 38,18 38,30 24,38 10,30 10,18" stroke="#ffa028" stroke-width="1" fill="none" opacity="0.6"/>
+            <circle cx="24" cy="24" r="5" fill="#ffa028" opacity="0.95"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-text">TRACE</div>
+          <div class="logo-tag">How the Network Works</div>
+        </div>
+      </div>
+      <div class="logo-right">Security &amp; Privacy</div>
+    </div>
+
+    <!-- 6 steps -->
+    <div class="section-label">Six Steps to Cross-Company Intelligence</div>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num">1</span>
+        <span class="step-text">Enter case data —<br/>suspects, vehicles,<br/>MC#, trailers, loads</span>
+      </div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <span class="step-text">TRACE generates<br/>one-way SHA-256<br/>hashes (tokens)</span>
+      </div>
+      <div class="step">
+        <span class="step-num">3</span>
+        <span class="step-text">Only tokens — never<br/>PII — are sent to<br/>the network</span>
+      </div>
+      <div class="step">
+        <span class="step-num">4</span>
+        <span class="step-text">Broker matches<br/>tokens across all<br/>participating companies</span>
+      </div>
+      <div class="step">
+        <span class="step-num">5</span>
+        <span class="step-text">Matches surface with<br/>contact info on<br/>your dashboard</span>
+      </div>
+      <div class="step">
+        <span class="step-num">6</span>
+        <span class="step-text">You coordinate —<br/>human to human,<br/>investigator to investigator</span>
+      </div>
+    </div>
+
+    <!-- Token & Retention -->
+    <div class="two-col" style="margin-bottom:0.2in;">
+      <div class="col">
+        <div class="info-box">
+          <h4>🔑 What is a Token?</h4>
+          <p>
+            A token is a one-way cryptographic fingerprint of a data point. For example, an MC number
+            "MC-123456" is converted into an irreversible 64-character hash — it <strong style="color:#d0dae4;">cannot
+            be decoded back into the original value.</strong> Even we can't read it.
+          </p>
+          <p style="margin-top:8px;">
+            Tokens are further wrapped with HMAC-SHA256 encryption on the server — meaning even a
+            hypothetical server breach would yield nothing but meaningless strings. No names, no plates,
+            no carrier information ever leaves your machine.
+          </p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="info-box">
+          <h4>⏱️ Token Retention &amp; Lifecycle</h4>
+          <ul>
+            <li>Active case tokens remain while your subscription is active</li>
+            <li>When you close a case, its tokens are retained for 12 months to support ongoing investigations by others</li>
+            <li>After 12 months, closed case tokens are automatically purged</li>
+            <li>If you cancel, all your tokens are removed from the network</li>
+            <li>Data is never sold, shared, or used for any purpose beyond matching</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Security grid -->
+    <div class="section-label">Security Architecture</div>
+    <div class="sec-grid">
+      <div class="sec-item">
+        <div class="sec-icon">🔒</div>
+        <div class="sec-label">AES-256 Encryption</div>
+        <div class="sec-desc">Your local database is encrypted<br/>with a DPAPI-protected key.<br/>Only your Windows account can unlock it.</div>
+      </div>
+      <div class="sec-item">
+        <div class="sec-icon">🛡️</div>
+        <div class="sec-label">Zero PII Transmitted</div>
+        <div class="sec-desc">SHA-256 + HMAC tokens only.<br/>One-way hashes that can never<br/>be reversed — even by us.</div>
+      </div>
+      <div class="sec-item">
+        <div class="sec-icon">📝</div>
+        <div class="sec-label">Full Audit Trail</div>
+        <div class="sec-desc">Every action is logged locally —<br/>case creation, scans, exports —<br/>for compliance and legal records.</div>
+      </div>
+    </div>
+
+    <div class="sec-closing">
+      "We don't store your data. We can't read your tokens. Your cases never leave your machine."
+    </div>
+
+    <div class="page-footer">
+      <span>TRACE by Intellect-LE, LLC</span>
+      <span>Page 2 of 4</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- PAGE 3 — FEATURES & LAW ENFORCEMENT                                     -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<div class="page grad-bg">
+  <div class="page-content">
+
+    <div class="logo-bar">
+      <div class="logo-left">
+        <div class="logo-hex">
+          <svg class="hex-svg" viewBox="0 0 48 48" fill="none">
+            <polygon points="24,4 44,16 44,32 24,44 4,32 4,16" stroke="#ffa028" stroke-width="1.5" fill="none" opacity="0.5"/>
+            <polygon points="24,10 38,18 38,30 24,38 10,30 10,18" stroke="#ffa028" stroke-width="1" fill="none" opacity="0.6"/>
+            <circle cx="24" cy="24" r="5" fill="#ffa028" opacity="0.95"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-text">TRACE</div>
+          <div class="logo-tag">Features &amp; Law Enforcement Integration</div>
+        </div>
+      </div>
+      <div class="logo-right">Platform Capabilities</div>
+    </div>
+
+    <!-- Feature grid -->
+    <div class="section-label">What You Get</div>
+    <div class="feature-grid">
+      <div class="feature">
+        <span class="feature-check">✓</span>
+        <span class="feature-text"><strong>Full Case Management</strong> — suspects, vehicles, cargo, trailers, MC#, CDL, BOL, and evidence in one place</span>
+      </div>
+      <div class="feature">
+        <span class="feature-check">✓</span>
+        <span class="feature-text"><strong>Network Matching</strong> — cross-company intelligence on MC#s, CDLs, plates, VINs, trailer IDs, and more</span>
+      </div>
+      <div class="feature">
+        <span class="feature-check">✓</span>
+        <span class="feature-text"><strong>Suspect &amp; Vehicle Photos</strong> — attach and manage photos directly on case records for rapid identification</span>
+      </div>
+      <div class="feature">
+        <span class="feature-check">✓</span>
+        <span class="feature-text"><strong>BOLO Flyer Generation</strong> — one-click professional BOLOs with photos, descriptions, and case summaries</span>
+      </div>
+      <div class="feature">
+        <span class="feature-check">✓</span>
+        <span class="feature-text"><strong>Cargo &amp; Trailer Tracking</strong> — MC numbers, CDL, BOL, trailer VINs, and load details with recovery status</span>
+      </div>
+      <div class="feature">
+        <span class="feature-check">✓</span>
+        <span class="feature-text"><strong>Evidence Management</strong> — attach files and export complete evidence packages for law enforcement handoff</span>
+      </div>
+      <div class="feature">
+        <span class="feature-check">✓</span>
+        <span class="feature-text"><strong>Dashboard Analytics</strong> — track open cases, loss amounts, recovery rates, and arrests at a glance</span>
+      </div>
+      <div class="feature">
+        <span class="feature-check">✓</span>
+        <span class="feature-text"><strong>Automatic Updates</strong> — always running the latest version, deployed seamlessly in the background</span>
+      </div>
+    </div>
+
+    <!-- Match confidence tiers -->
+    <div class="section-label">Match Confidence Levels</div>
+    <div class="tiers">
+      <div class="tier tier-red">
+        <div class="tier-label"><span class="tier-dot" style="background:#ff4466;"></span>EXACT</div>
+        <div class="tier-desc">MC#, CDL#, trailer VIN, plate,<br/>name+DOB, DL#, phone</div>
+      </div>
+      <div class="tier tier-green">
+        <div class="tier-label"><span class="tier-dot" style="background:#00c864;"></span>MODERATE</div>
+        <div class="tier-desc">3+ descriptor overlaps<br/>(vehicle, suspect, location)</div>
+      </div>
+      <div class="tier tier-orange">
+        <div class="tier-label"><span class="tier-dot" style="background:#ffaa00;"></span>LOW</div>
+        <div class="tier-desc">1–2 descriptor overlaps<br/>within 30 mi — worth a call</div>
+      </div>
+    </div>
+
+    <!-- LE Integration expanded -->
+    <div class="le-section">
+      <h3>🔵 Law Enforcement Integration <span class="badge">KEY DIFFERENTIATOR</span></h3>
+      <div class="le-grid">
+        <div class="le-item">
+          <div class="le-item-icon">🤝</div>
+          <p><strong>Shared Intelligence Network</strong> — Carriers, brokers, and law enforcement operate on the same network. Share intel with each other <em>and</em> with LE — creating a unified front against cargo theft.</p>
+        </div>
+        <div class="le-item">
+          <div class="le-item-icon">🔍</div>
+          <p><strong>Asset Recovery</strong> — Help LE locate stolen loads, identify cloned trailers, and trace fictitious carrier operations across jurisdictions before goods are fenced.</p>
+        </div>
+        <div class="le-item">
+          <div class="le-item-icon">⚖️</div>
+          <p><strong>Prosecution Support</strong> — Build stronger cases with cross-company evidence. Multiple victims across states = federal charges = real consequences.</p>
+        </div>
+        <div class="le-item">
+          <div class="le-item-icon">🚔</div>
+          <p><strong>Active Crime Reduction</strong> — Unlike traditional cargo theft databases, TRACE enables proactive collaboration to <strong>stop cargo theft rings</strong> — not just document losses.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reports + Dashboard callouts -->
+    <div class="two-col">
+      <div class="col">
+        <div class="callout-box callout-green">
+          <div class="cb-icon">📋</div>
+          <div>
+            <div class="cb-label">Professional Case Reports</div>
+            <p>
+              Generate full PDF reports with one click. Give LE everything they need so
+              <strong style="color:#d0dae4;">investigators spend less time on data entry.</strong>
+              Reports serve as a permanent reference for prosecution — even years later.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="callout-box">
+          <div class="cb-icon">📊</div>
+          <div>
+            <div class="cb-label">Loss &amp; Recovery Dashboard</div>
+            <p>
+              Track open cases, arrests, total loss, and recovery rates from a single dashboard.
+              <strong style="color:#d0dae4;">Demonstrate ROI to leadership</strong> with real numbers
+              and see where your security program stands.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>TRACE by Intellect-LE, LLC</span>
+      <span>Page 3 of 4</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- PAGE 4 — PRICING & CTA                                                  -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<div class="page grad-bg">
+  <div class="page-content">
+
+    <div class="logo-bar">
+      <div class="logo-left">
+        <div class="logo-hex">
+          <svg class="hex-svg" viewBox="0 0 48 48" fill="none">
+            <polygon points="24,4 44,16 44,32 24,44 4,32 4,16" stroke="#ffa028" stroke-width="1.5" fill="none" opacity="0.5"/>
+            <polygon points="24,10 38,18 38,30 24,38 10,30 10,18" stroke="#ffa028" stroke-width="1" fill="none" opacity="0.6"/>
+            <circle cx="24" cy="24" r="5" fill="#ffa028" opacity="0.95"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-text">TRACE</div>
+          <div class="logo-tag">Pricing &amp; Getting Started</div>
+        </div>
+      </div>
+      <div class="logo-right">Start Today</div>
+    </div>
+
+    <!-- Data ownership (expanded) -->
+    <div class="own-data-full">
+      <h3>Your Data. Your Cases. Forever.</h3>
+      <ul>
+        <li>All case data, photos, evidence, and reports live on <strong style="color:#fff;">your machine</strong> — never on our servers</li>
+        <li>Your local database is encrypted with AES-256 — only your Windows account can access it</li>
+        <li>If you choose not to renew, <strong style="color:#fff;">you are not locked out</strong> — full access to all existing cases continues</li>
+        <li>The only thing that stops is network matching — your data is yours unconditionally</li>
+        <li>No hostage data. No export fees. No strings attached.</li>
+      </ul>
+    </div>
+
+    <!-- Who it's for -->
+    <div class="who-section">
+      <div class="section-label">Built For</div>
+      <div class="who-grid">
+        <div class="who-item">
+          <span class="who-icon">🚛</span>
+          <span class="who-text"><strong>Freight &amp; Logistics Companies</strong> — carriers, brokers, 3PLs, and supply chain security teams</span>
+        </div>
+        <div class="who-item">
+          <span class="who-icon">🔵</span>
+          <span class="who-text"><strong>Law Enforcement Agencies</strong> — cargo theft task forces, detectives, and multi-jurisdictional units</span>
+        </div>
+        <div class="who-item">
+          <span class="who-icon">🏭</span>
+          <span class="who-text"><strong>Manufacturers &amp; Distributors</strong> — protect high-value loads from warehouse to delivery</span>
+        </div>
+        <div class="who-item">
+          <span class="who-icon">📦</span>
+          <span class="who-text"><strong>Warehouse &amp; Cross-Dock</strong> — internal theft, fictitious pickups, and facility security</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pricing -->
+    <div class="pricing-row">
+      <div class="price-box">
+        <div class="price-amount">$2,500</div>
+        <div class="price-period">per year, per location</div>
+        <div class="price-detail">
+          Full platform access · Network matching<br/>
+          Unlimited cases · Auto-updates<br/>
+          All features included — no tiers, no upsells
+        </div>
+      </div>
+      <div class="trial-box">
+        <div class="trial-headline">30-Day Free Trial</div>
+        <ul>
+          <li>No obligation — completely risk-free</li>
+          <li>No credit card required</li>
+          <li>Full access to every feature</li>
+          <li>Cancel anytime — keep all your data</li>
+          <li>Setup takes less than 5 minutes</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-footer">
+      <div class="cta-left">
+        <div class="logo-hex">
+          <svg class="hex-svg-sm" viewBox="0 0 48 48" fill="none">
+            <polygon points="24,4 44,16 44,32 24,44 4,32 4,16" stroke="#ffa028" stroke-width="1.5" fill="none" opacity="0.4"/>
+            <circle cx="24" cy="24" r="5" fill="#ffa028" opacity="0.95"/>
+          </svg>
+        </div>
+        <div>
+          <div class="cta-brand">TRACE</div>
+          <div class="cta-company">by Intellect-LE, LLC</div>
+        </div>
+      </div>
+      <div class="cta-right">
+        <strong>Justin Moyer</strong><br/>
+        justin@intellect-le.com<br/>
+        (909) 782-7571<br/>
+        <span style="color:#5a7a9a;">www.yourwebsite.com</span>
+      </div>
+    </div>
+
+    <div class="cta-closing">"They're sharing intel. They're sharing trailers. Are you sharing back?"</div>
+
+    <div class="page-footer">
+      <span>TRACE by Intellect-LE, LLC · Confidential</span>
+      <span>Page 4 of 4</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
