@@ -640,6 +640,7 @@ footer{
       <li><a href="#problem">Problem</a></li>
       <li><a href="#how-it-works">How It Works</a></li>
       <li><a href="#security">Security</a></li>
+      <li><a href="#whats-new">What's New</a></li>
       <li><a href="#features">Features</a></li>
       <li><a href="#pricing">Pricing</a></li>
       <li><a href="#download-section" class="nav-cta">Download Trial</a></li>
@@ -658,14 +659,14 @@ footer{
   <div class="hero-gradient"></div>
   <div class="hero-content">
     <img src="logo.png" alt="TRACE" class="hero-logo"/>
-    <div class="hero-badge"><span class="dot"></span> Now Available for Windows</div>
+    <div class="hero-badge"><span class="dot"></span> Version 2.0 · Recovery Custody Live</div>
     <h1 class="hero-h1">
       Turn Isolated Incidents Into<br/><span>Connected Intelligence</span>
     </h1>
     <p class="hero-sub">
-      TRACE links loss prevention teams, freight companies, and law enforcement on a
-      secure, anonymous intelligence network — connecting the dots across companies,
-      cities, and state lines.
+      TRACE links loss prevention teams, freight companies, recovery operators, and law
+      enforcement on a secure, anonymous intelligence network — connecting the dots
+      across companies, cities, and state lines.
     </p>
     <div class="hero-buttons">
       <button class="btn-primary" id="heroDownloadBtn" onclick="downloadTrace()">
@@ -883,6 +884,245 @@ footer{
     </p>
   </div>
 </section>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     WHAT'S NEW IN v2.0
+     ══════════════════════════════════════════════════════════════════ -->
+<section id="whats-new">
+  <div class="container">
+    <div class="wn-frame reveal">
+      <div class="wn-corner wn-corner-tl"></div>
+      <div class="wn-corner wn-corner-tr"></div>
+      <div class="wn-corner wn-corner-bl"></div>
+      <div class="wn-corner wn-corner-br"></div>
+
+      <div class="wn-header">
+        <div class="wn-badge">
+          <span class="wn-badge-dot"></span>
+          <span class="wn-badge-text">Release · v2.0</span>
+        </div>
+        <h2 class="wn-title">
+          Recovery Custody is&nbsp;<span>live</span>.
+        </h2>
+        <p class="wn-sub">
+          Towing, recovery, and salvage operators now run the full TRACE workflow —
+          from scene intake to property release — with the same intelligence-network
+          backbone as retail and cargo cases.
+        </p>
+      </div>
+
+      <div class="wn-grid">
+        <div class="wn-tile">
+          <div class="wn-tile-num">01</div>
+          <h4 class="wn-tile-h">Recovery Custody Workflow</h4>
+          <p class="wn-tile-p">
+            Scene intake, trailer ID, seal-of-custody, item-level inventory, evidence
+            vault, and signed release packets — all in one chain-of-custody record.
+          </p>
+        </div>
+
+        <div class="wn-tile">
+          <div class="wn-tile-num">02</div>
+          <h4 class="wn-tile-h">Mobile Field Forms via QR</h4>
+          <p class="wn-tile-p">
+            Tow drivers scan a one-time QR from the desktop, capture inventory and
+            release signatures on their phone, and photos stream back into the case
+            in real time — no app install required.
+          </p>
+        </div>
+
+        <div class="wn-tile">
+          <div class="wn-tile-num">03</div>
+          <h4 class="wn-tile-h">Ephemeral Privacy Layer</h4>
+          <p class="wn-tile-p">
+            Field-session data on the broker is anonymous, scoped to 24&nbsp;hours,
+            and purged the moment the desktop ingests it. Zero PII at rest.
+          </p>
+        </div>
+
+        <div class="wn-tile">
+          <div class="wn-tile-num">04</div>
+          <h4 class="wn-tile-h">Custody-Grade PDF Reports</h4>
+          <p class="wn-tile-p">
+            New recovery report builder produces section-paginated case files with
+            inventory manifests, signature blocks, and every uploaded document
+            appended in a tabbed addendum.
+          </p>
+        </div>
+      </div>
+
+      <div class="wn-footer">
+        <span class="wn-foot-key">Also in 2.0:</span>
+        <span class="wn-foot-chip">Auto-backfill evidence vault</span>
+        <span class="wn-foot-chip">Resync-from-phone</span>
+        <span class="wn-foot-chip">Case-type alert chips</span>
+        <span class="wn-foot-chip">Blank-page-free PDF export</span>
+        <span class="wn-foot-chip">Encrypted-DB hardening</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ── What's New in v2.0 (violet recovery-custody accent) ───────── */
+  #whats-new {
+    padding: 96px 0;
+    background:
+      radial-gradient(60% 60% at 20% 0%, rgba(167,139,250,.10), transparent 70%),
+      radial-gradient(50% 60% at 100% 100%, rgba(0,212,255,.05), transparent 70%),
+      var(--bg-deep);
+    position: relative;
+  }
+  #whats-new::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(167,139,250,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(167,139,250,.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+  .wn-frame {
+    position: relative;
+    background: linear-gradient(180deg, rgba(167,139,250,.04), rgba(8,12,20,.6));
+    border: 1px solid rgba(167,139,250,.18);
+    border-radius: 16px;
+    padding: 56px 56px 40px;
+    overflow: hidden;
+    box-shadow:
+      0 0 60px rgba(167,139,250,.06),
+      inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .wn-frame::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, #a78bfa 30%, #7c5cd6 70%, transparent);
+  }
+  .wn-corner {
+    position: absolute; width: 14px; height: 14px;
+    border-color: #a78bfa;
+    border-style: solid; border-width: 0;
+  }
+  .wn-corner-tl { top: 10px; left: 10px; border-top-width: 2px; border-left-width: 2px; }
+  .wn-corner-tr { top: 10px; right: 10px; border-top-width: 2px; border-right-width: 2px; }
+  .wn-corner-bl { bottom: 10px; left: 10px; border-bottom-width: 2px; border-left-width: 2px; }
+  .wn-corner-br { bottom: 10px; right: 10px; border-bottom-width: 2px; border-right-width: 2px; }
+
+  .wn-header { max-width: 720px; margin-bottom: 44px; position: relative; z-index: 1; }
+  .wn-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+    color: #c5b0e6;
+    background: rgba(167,139,250,.10);
+    border: 1px solid rgba(167,139,250,.28);
+    padding: 7px 14px; border-radius: 999px; margin-bottom: 22px;
+  }
+  .wn-badge-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #a78bfa;
+    box-shadow: 0 0 12px #a78bfa;
+    animation: wn-pulse 2s infinite;
+  }
+  @keyframes wn-pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.8)} }
+  .wn-badge-text { color: #d4c2f6; font-weight: 600; }
+
+  .wn-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin-bottom: 18px;
+  }
+  .wn-title span {
+    color: #a78bfa;
+    text-shadow: 0 0 24px rgba(167,139,250,.5);
+    position: relative;
+  }
+  .wn-title span::after {
+    content: ''; position: absolute; bottom: -3px; left: 0; width: 100%; height: 2px;
+    background: linear-gradient(90deg, #a78bfa, transparent);
+  }
+  .wn-sub {
+    font-size: 16px;
+    color: var(--text-body);
+    line-height: 1.65;
+    max-width: 620px;
+  }
+
+  .wn-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    position: relative;
+    z-index: 1;
+  }
+  .wn-tile {
+    background: rgba(8,12,20,.55);
+    border: 1px solid rgba(167,139,250,.15);
+    border-radius: 12px;
+    padding: 22px 22px 24px;
+    position: relative;
+    transition: all .25s ease;
+  }
+  .wn-tile:hover {
+    border-color: rgba(167,139,250,.4);
+    background: rgba(20,12,30,.7);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(167,139,250,.12);
+  }
+  .wn-tile-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; letter-spacing: .14em;
+    color: rgba(167,139,250,.65);
+    margin-bottom: 14px;
+  }
+  .wn-tile-h {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px; font-weight: 700; color: #fff;
+    margin-bottom: 8px;
+    letter-spacing: -0.005em;
+  }
+  .wn-tile-p {
+    font-size: 13.5px;
+    color: #a8b8c8;
+    line-height: 1.55;
+  }
+
+  .wn-footer {
+    margin-top: 38px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding-top: 26px;
+    border-top: 1px dashed rgba(167,139,250,.18);
+    position: relative; z-index: 1;
+  }
+  .wn-foot-key {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+    color: #8878a8;
+    margin-right: 4px;
+  }
+  .wn-foot-chip {
+    font-size: 12px;
+    color: #c5b0e6;
+    background: rgba(167,139,250,.08);
+    border: 1px solid rgba(167,139,250,.18);
+    padding: 5px 12px;
+    border-radius: 999px;
+    letter-spacing: .02em;
+  }
+
+  @media (max-width: 980px) {
+    .wn-frame { padding: 40px 28px 28px; }
+    .wn-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    #whats-new { padding: 64px 0; }
+    .wn-frame { padding: 32px 20px 22px; }
+    .wn-grid { grid-template-columns: 1fr; }
+  }
+</style>
 
 <!-- ══════════════════════════════════════════════════════════════════
      FEATURES
