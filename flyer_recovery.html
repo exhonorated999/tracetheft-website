@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>TRACE — Recovery & Tow Custody</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&family=Share+Tech+Mono&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  @page { size: letter; margin: 0; }
+
+  body {
+    font-family: 'Exo 2', sans-serif;
+    color: #c8d6e5;
+    background: #080c14;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page {
+    width: 8.5in;
+    height: 11in;
+    padding: 0;
+    page-break-after: always;
+    position: relative;
+    overflow: hidden;
+    background: #080c14;
+  }
+  .page:last-child { page-break-after: avoid; }
+
+  .page-content {
+    position: relative;
+    z-index: 1;
+    padding: 0.5in 0.6in 0.45in 0.6in;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .grad-bg {
+    background: linear-gradient(170deg, #080c14 0%, #0c1024 38%, #110d28 72%, #0a0c1e 100%);
+    position: relative;
+  }
+  .grad-bg::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 18% 22%, rgba(167,139,250,.07) 0%, transparent 60%),
+      radial-gradient(ellipse at 82% 80%, rgba(125,211,252,.04) 0%, transparent 55%),
+      radial-gradient(ellipse at 60% 50%, rgba(167,139,250,.025) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  /* Subtle grid backdrop — engineered, evidentiary feel */
+  .grad-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(167,139,250,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(167,139,250,.04) 1px, transparent 1px);
+    background-size: 36px 36px;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+    opacity: .55;
+  }
+
+  /* Colors — recovery violet + cyan dual-accent */
+  :root {
+    --accent: #a78bfa;
+    --accent-2: #7dd3fc;          /* cyan secondary for mobile/QR */
+    --accent-dim: rgba(167,139,250,.15);
+    --accent-glow: rgba(167,139,250,.06);
+    --accent-border: rgba(167,139,250,.22);
+    --accent-border-dim: rgba(167,139,250,.1);
+  }
+
+  /* Logo bar */
+  .logo-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.2in;
+    padding-bottom: 0.1in;
+    border-bottom: 1px solid var(--accent-border);
+  }
+  .logo-left { display: flex; align-items: center; gap: 12px; }
+  .logo-hex svg { width: 38px; height: 38px; }
+  .logo-text {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    letter-spacing: 6px;
+    color: #ffffff;
+  }
+  .logo-tag {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 8.5px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: -2px;
+  }
+  .logo-right {
+    text-align: right;
+    font-size: 8px;
+    color: #5a7a9a;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Chain-of-custody marker — appears next to logo on each page */
+  .custody-mark {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 7.5px;
+    color: var(--accent);
+    background: rgba(167,139,250,.08);
+    border: 1px solid var(--accent-border);
+    padding: 2px 6px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  .section-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .accent-line {
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin: 0.15in 0 0.2in;
+  }
+
+  .two-col { display: flex; gap: 0.3in; }
+  .col { flex: 1; }
+
+  .hex-svg { width: 38px; height: 38px; }
+
+  .page-footer {
+    margin-top: auto;
+    padding-top: 0.1in;
+    border-top: 1px solid var(--accent-border-dim);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 7.5px;
+    color: #3a5570;
+    letter-spacing: .5px;
+  }
+
+  /* ── Page 1 hero ───────────────────────────────── */
+  .hero { margin: 0.15in 0 0.15in; }
+  .hero h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 38px;
+    color: #ffffff;
+    line-height: 1.1;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+  .hero h1 .vio { color: var(--accent); }
+  .hero h1 .cy { color: var(--accent-2); }
+  .hero-sub {
+    font-size: 13px;
+    color: #8899aa;
+    line-height: 1.55;
+    max-width: 5.7in;
+  }
+
+  .problem-card {
+    background: rgba(167,139,250,.03);
+    border: 1px solid rgba(167,139,250,.12);
+    border-radius: 6px;
+    padding: 16px 18px;
+  }
+  .problem-card ul {
+    list-style: none;
+    font-size: 11.5px;
+    line-height: 1.7;
+    color: #a0b0c0;
+  }
+  .problem-card li::before {
+    content: '▸ ';
+    color: #ff4466;
+    font-weight: 600;
+  }
+
+  .solution-card {
+    background: rgba(167,139,250,.05);
+    border: 1px solid rgba(167,139,250,.18);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 16px 18px;
+  }
+  .solution-card p {
+    font-size: 11.5px;
+    line-height: 1.65;
+    color: #b0c4d8;
+  }
+  .solution-card .callout {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 6px;
+  }
+
+  .liability-hero {
+    background: linear-gradient(135deg, rgba(167,139,250,.07), rgba(70,30,140,.07));
+    border: 1px solid var(--accent-border);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 18px 22px;
+    margin-top: 0.2in;
+    position: relative;
+  }
+  .liability-hero h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    color: #ffffff;
+    margin-bottom: 6px;
+  }
+  .liability-hero p {
+    font-size: 11.5px;
+    color: #a0b4c8;
+    line-height: 1.6;
+  }
+  .liability-corner {
+    position: absolute;
+    top: -1px; right: -1px;
+    width: 18px; height: 18px;
+    border-top: 2px solid var(--accent);
+    border-right: 2px solid var(--accent);
+  }
+
+  .p1-quote {
+    text-align: center;
+    margin-top: 0.2in;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: rgba(167,139,250,.5);
+    font-style: italic;
+    letter-spacing: .5px;
+  }
+
+  /* ── Page 2 workflow ───────────────────────────── */
+  .workflow-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 0.18in;
+  }
+  .wf-step {
+    background: rgba(167,139,250,.04);
+    border: 1px solid var(--accent-border-dim);
+    border-radius: 6px;
+    padding: 12px 12px 11px;
+    position: relative;
+    overflow: hidden;
+  }
+  .wf-step::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 28px; height: 2px;
+    background: var(--accent);
+  }
+  .wf-step.cyan::before { background: var(--accent-2); }
+  .wf-step.cyan {
+    border-color: rgba(125,211,252,.18);
+    background: rgba(125,211,252,.04);
+  }
+  .wf-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--accent);
+    letter-spacing: 1.5px;
+    margin-bottom: 3px;
+  }
+  .wf-step.cyan .wf-num { color: var(--accent-2); }
+  .wf-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: #ffffff;
+    margin-bottom: 4px;
+    letter-spacing: .3px;
+  }
+  .wf-body {
+    font-size: 9.5px;
+    color: #8899aa;
+    line-height: 1.5;
+  }
+
+  .mobile-section {
+    background: linear-gradient(135deg, rgba(125,211,252,.06), rgba(167,139,250,.05));
+    border: 1px solid rgba(125,211,252,.22);
+    border-radius: 8px;
+    padding: 16px 18px;
+    display: grid;
+    grid-template-columns: 1.2in 1fr;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 0.18in;
+  }
+  .qr-block {
+    width: 1.2in; height: 1.2in;
+    background: #0a0e1a;
+    border: 1px solid rgba(125,211,252,.3);
+    border-radius: 6px;
+    padding: 8px;
+    position: relative;
+  }
+  .qr-block svg { width: 100%; height: 100%; display: block; }
+  .qr-corner {
+    position: absolute;
+    width: 10px; height: 10px;
+    border-color: var(--accent-2);
+  }
+  .qr-corner.tl { top:-2px; left:-2px; border-top: 2px solid; border-left: 2px solid; }
+  .qr-corner.tr { top:-2px; right:-2px; border-top: 2px solid; border-right: 2px solid; }
+  .qr-corner.bl { bottom:-2px; left:-2px; border-bottom: 2px solid; border-left: 2px solid; }
+  .qr-corner.br { bottom:-2px; right:-2px; border-bottom: 2px solid; border-right: 2px solid; }
+
+  .mobile-copy h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: #ffffff;
+    margin-bottom: 4px;
+  }
+  .mobile-copy h3 span { color: var(--accent-2); }
+  .mobile-copy p {
+    font-size: 10.5px;
+    color: #a0b4c8;
+    line-height: 1.55;
+    margin-bottom: 6px;
+  }
+  .mobile-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .mobile-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    color: var(--accent-2);
+    background: rgba(125,211,252,.08);
+    border: 1px solid rgba(125,211,252,.25);
+    padding: 2px 7px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+  }
+
+  .pdf-section {
+    background: rgba(255,255,255,.025);
+    border: 1px solid var(--accent-border-dim);
+    border-radius: 6px;
+    padding: 14px 16px;
+  }
+  .pdf-section h4 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+  }
+  .pdf-section p {
+    font-size: 10.5px;
+    color: #a0b4c8;
+    line-height: 1.55;
+  }
+  .pdf-section strong { color: #e0e8f0; }
+
+  /* ── Page 3 privacy/security ───────────────────── */
+  .info-box {
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--accent-border-dim);
+    border-radius: 6px;
+    padding: 16px 18px;
+    height: 100%;
+  }
+  .info-box h4 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+  }
+  .info-box p, .info-box ul {
+    font-size: 11px;
+    line-height: 1.65;
+    color: #8899aa;
+  }
+  .info-box ul { list-style: none; }
+  .info-box li::before {
+    content: '• ';
+    color: var(--accent);
+  }
+  .info-box strong { color: #d0dae4; }
+
+  /* Ephemeral timeline visual */
+  .ephem {
+    background: linear-gradient(135deg, rgba(167,139,250,.06), rgba(125,211,252,.05));
+    border: 1px solid var(--accent-border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 0.18in;
+  }
+  .ephem h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: #ffffff;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ephem h3 .badge {
+    font-size: 8px;
+    background: rgba(125,211,252,.15);
+    color: var(--accent-2);
+    padding: 2px 8px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+  .ephem-timeline {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+    position: relative;
+  }
+  .ephem-timeline::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 8%; right: 8%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent-2), var(--accent), transparent);
+  }
+  .et-node {
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+  .et-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: #0a0e1a;
+    border: 2px solid var(--accent);
+    margin: 5px auto 8px;
+    position: relative;
+  }
+  .et-node:nth-child(1) .et-dot { border-color: var(--accent-2); }
+  .et-node:nth-child(2) .et-dot { border-color: var(--accent-2); }
+  .et-time {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 3px;
+  }
+  .et-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 10px;
+    color: #e0e8f0;
+    margin-bottom: 3px;
+  }
+  .et-desc {
+    font-size: 8.5px;
+    color: #8899aa;
+    line-height: 1.4;
+  }
+
+  .sec-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-top: 0.18in;
+  }
+  .sec-item {
+    background: rgba(255,255,255,.025);
+    border: 1px solid var(--accent-border-dim);
+    border-radius: 6px;
+    padding: 14px;
+    text-align: center;
+  }
+  .sec-icon { font-size: 22px; margin-bottom: 6px; }
+  .sec-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 10.5px;
+    color: #e0e8f0;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 3px;
+  }
+  .sec-desc {
+    font-size: 9px;
+    color: #6688aa;
+    line-height: 1.4;
+  }
+
+  .sec-closing {
+    text-align: center;
+    font-size: 11px;
+    color: #5a7a9a;
+    margin-top: 0.15in;
+    font-style: italic;
+  }
+
+  /* ── Page 4 features + CTA ─────────────────────── */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 0.18in;
+  }
+  .feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    background: rgba(167,139,250,.03);
+    border: 1px solid rgba(167,139,250,.1);
+    border-radius: 5px;
+    padding: 11px 13px;
+  }
+  .feature-check {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .feature-text {
+    font-size: 10px;
+    line-height: 1.5;
+    color: #b0c4d8;
+  }
+  .feature-text strong {
+    color: #e0e8f0;
+    font-weight: 600;
+  }
+
+  .who-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 0.18in;
+  }
+  .who-item {
+    background: rgba(255,255,255,.025);
+    border: 1px solid rgba(167,139,250,.1);
+    border-radius: 5px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .who-item .who-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .who-item .who-text {
+    font-size: 10.5px;
+    color: #b0c4d8;
+    line-height: 1.5;
+  }
+  .who-item strong { color: #e0e8f0; }
+
+  .own-data-full {
+    background: linear-gradient(135deg, rgba(167,139,250,.06), rgba(70,30,140,.07));
+    border: 1px solid var(--accent-border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 0.18in;
+  }
+  .own-data-full h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    color: #ffffff;
+    margin-bottom: 8px;
+  }
+  .own-data-full ul {
+    list-style: none;
+    font-size: 11px;
+    color: #a0b4c8;
+    line-height: 1.7;
+  }
+  .own-data-full li::before {
+    content: '✓ ';
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .own-data-full strong { color: #ffffff; }
+
+  .cta-footer {
+    margin-top: auto;
+    padding: 0.2in 0 0;
+    border-top: 1px solid var(--accent-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cta-left { display: flex; align-items: center; gap: 14px; }
+  .cta-brand {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: #ffffff;
+    letter-spacing: 4px;
+  }
+  .cta-company {
+    font-size: 10px;
+    color: #5a7a9a;
+  }
+  .cta-right {
+    text-align: right;
+    font-size: 11px;
+    color: #8899aa;
+    line-height: 1.7;
+  }
+  .cta-right strong { color: var(--accent); font-size: 12px; }
+  .cta-closing {
+    text-align: center;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: rgba(255,255,255,.5);
+    font-style: italic;
+    margin-top: 0.15in;
+    letter-spacing: .5px;
+  }
+
+  .callout-box {
+    background: rgba(167,139,250,.04);
+    border: 1px solid rgba(167,139,250,.14);
+    border-radius: 6px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    height: 100%;
+  }
+  .callout-box .cb-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .callout-box .cb-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 3px;
+  }
+  .callout-box p {
+    font-size: 10.5px;
+    color: #a0b4c8;
+    line-height: 1.55;
+  }
+  .callout-box.cyan { border-color: rgba(125,211,252,.18); background: rgba(125,211,252,.04); }
+  .callout-box.cyan .cb-label { color: var(--accent-2); }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- PAGE 1 — THE HOOK                                                       -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<div class="page grad-bg">
+  <div class="page-content">
+
+    <div class="logo-bar">
+      <div class="logo-left">
+        <div class="logo-hex">
+          <svg class="hex-svg" viewBox="0 0 48 48" fill="none">
+            <polygon points="24,4 44,16 44,32 24,44 4,32 4,16" stroke="#a78bfa" stroke-width="1.5" fill="none" opacity="0.5"/>
+            <polygon points="24,10 38,18 38,30 24,38 10,30 10,18" stroke="#a78bfa" stroke-width="1" fill="none" opacity="0.6"/>
+            <circle cx="24" cy="24" r="5" fill="#a78bfa" opacity="0.95"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-text">TRACE</div>
+          <div class="logo-tag">Targeted Retail &amp; Cargo Intelligence Engine</div>
+          <div class="custody-mark">MODULE · RECOVERY CUSTODY · v2.0</div>
+        </div>
+      </div>
+      <div class="logo-right">Recovery &amp; Tow<br/>Chain-of-Custody Platform</div>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero">
+      <h1>Custody. <span class="vio">Documented.</span><br/><span class="cy">Defended.</span></h1>
+      <p class="hero-sub">
+        TRACE Recovery Custody turns every tow, repossession, and impound into a tamper-evident
+        case file — scene intake, sealed trailers, itemized inventory, mobile field forms, and
+        a signed release packet. One record. One PDF. Zero "he-said-she-said."
+      </p>
+    </div>
+
+    <div class="accent-line"></div>
+
+    <!-- Problem / Solution -->
+    <div class="two-col">
+      <div class="col">
+        <div class="section-label">Where Tow Operators Get Burned</div>
+        <div class="problem-card">
+          <ul>
+            <li>Cargo &quot;goes missing&quot; between scene and yard — paper inventories don't hold up in court</li>
+            <li>Drivers fill out tow forms on dashboards with pens that don't work and clipboards that get lost</li>
+            <li>Owner disputes the seal, the mileage, the personal effects — and there's no photo trail</li>
+            <li>Release packets are scanned, faxed, re-keyed — and one bad signature voids the whole packet</li>
+            <li>Carriers, insurers, and PD want different paperwork — and they want it yesterday</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="section-label">What TRACE Does About It</div>
+        <div class="solution-card">
+          <div class="callout">Every step. Every photo. Every signature. Locked.</div>
+          <p>
+            Open a recovery case the moment you're dispatched. Capture the scene, the trailer ID, the
+            seal of custody, every item in the load, the claimant's ID, the releasing officer's auth
+            — <strong style="color:#fff;">on your laptop, on a phone, or both at the same time.</strong>
+            Everything ties back to one custody record. Nothing sits on a server. Nothing can be edited
+            after release without leaving a trail.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Liability hero -->
+    <div class="liability-hero">
+      <span class="liability-corner"></span>
+      <h3>Built for the Day You Get Subpoenaed</h3>
+      <p>
+        Tow yards live and die on documentation. When a claim hits — bad inventory, missing personal property,
+        unauthorized release — you either have the receipts or you don't. TRACE produces a
+        <strong style="color:#fff;">single PDF case file</strong> with every photo, signature, timestamp,
+        and chain-of-custody event baked in — ready to hand to your insurer, your attorney, or the court.
+      </p>
+    </div>
+
+    <div class="p1-quote">"If it didn't get photographed, it didn't happen. If it didn't get signed, it didn't release."</div>
+
+    <div class="page-footer">
+      <span>TRACE by Intellect-LE, LLC · Recovery Custody Module</span>
+      <span>Page 1 of 4</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- PAGE 2 — THE WORKFLOW + MOBILE FIELD FORMS                              -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<div class="page grad-bg">
+  <div class="page-content">
+
+    <div class="logo-bar">
+      <div class="logo-left">
+        <div class="logo-hex">
+          <svg class="hex-svg" viewBox="0 0 48 48" fill="none">
+            <polygon points="24,4 44,16 44,32 24,44 4,32 4,16" stroke="#a78bfa" stroke-width="1.5" fill="none" opacity="0.5"/>
+            <polygon points="24,10 38,18 38,30 24,38 10,30 10,18" stroke="#a78bfa" stroke-width="1" fill="none" opacity="0.6"/>
+            <circle cx="24" cy="24" r="5" fill="#a78bfa" opacity="0.95"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-text">TRACE</div>
+          <div class="logo-tag">Six Steps · One Custody Record</div>
+          <div class="custody-mark">WORKFLOW · SCENE → RELEASE</div>
+        </div>
+      </div>
+      <div class="logo-right">The Recovery<br/>Workflow</div>
+    </div>
+
+    <!-- Workflow grid -->
+    <div class="section-label">From Dispatch to Signed Release</div>
+    <div class="workflow-grid">
+      <div class="wf-step">
+        <div class="wf-num">STEP 01</div>
+        <div class="wf-title">Scene Intake</div>
+        <div class="wf-body">Releasing officer, agency, report #, tow driver, CDL, scene photos. Logged the moment you arrive.</div>
+      </div>
+      <div class="wf-step">
+        <div class="wf-num">STEP 02</div>
+        <div class="wf-title">Trailer / Asset ID</div>
+        <div class="wf-body">VIN, plate &amp; state, make/model, mileage, walkaround damage photos with auto-stamped timestamps.</div>
+      </div>
+      <div class="wf-step">
+        <div class="wf-num">STEP 03</div>
+        <div class="wf-title">Seal of Custody</div>
+        <div class="wf-body">Applied seal number, "as-found" condition note, sealed-and-tagged photo — your tamper-evidence anchor.</div>
+      </div>
+      <div class="wf-step cyan">
+        <div class="wf-num">STEP 04</div>
+        <div class="wf-title">Inventory · Live</div>
+        <div class="wf-body">Itemize cargo &amp; personal property. Photo each, capture values, mark damaged or contraband. Auto-totaled.</div>
+      </div>
+      <div class="wf-step cyan">
+        <div class="wf-num">STEP 05</div>
+        <div class="wf-title">Mobile Field Form</div>
+        <div class="wf-body">Generate a QR. The driver fills the form on their phone, photos stream back live. No apps to install.</div>
+      </div>
+      <div class="wf-step">
+        <div class="wf-num">STEP 06</div>
+        <div class="wf-title">Release Packet</div>
+        <div class="wf-body">Claimant ID + photo, supporting docs, PD authorization, signature capture, new seal #. Locked on submit.</div>
+      </div>
+    </div>
+
+    <!-- Mobile field forms callout -->
+    <div class="mobile-section">
+      <div class="qr-block">
+        <span class="qr-corner tl"></span>
+        <span class="qr-corner tr"></span>
+        <span class="qr-corner bl"></span>
+        <span class="qr-corner br"></span>
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <!-- Synthetic QR-style pattern, not a real code -->
+          <g fill="#7dd3fc">
+            <!-- finder patterns -->
+            <rect x="4" y="4" width="22" height="22"/>
+            <rect x="74" y="4" width="22" height="22"/>
+            <rect x="4" y="74" width="22" height="22"/>
+          </g>
+          <g fill="#0a0e1a">
+            <rect x="8" y="8" width="14" height="14"/>
+            <rect x="78" y="8" width="14" height="14"/>
+            <rect x="8" y="78" width="14" height="14"/>
+          </g>
+          <g fill="#7dd3fc">
+            <rect x="12" y="12" width="6" height="6"/>
+            <rect x="82" y="12" width="6" height="6"/>
+            <rect x="12" y="82" width="6" height="6"/>
+          </g>
+          <!-- data pattern -->
+          <g fill="#7dd3fc" opacity=".9">
+            <rect x="34" y="6" width="4" height="4"/><rect x="42" y="6" width="4" height="4"/>
+            <rect x="50" y="6" width="4" height="4"/><rect x="58" y="6" width="4" height="4"/>
+            <rect x="66" y="6" width="4" height="4"/>
+            <rect x="34" y="14" width="4" height="4"/><rect x="46" y="14" width="4" height="4"/>
+            <rect x="54" y="14" width="4" height="4"/><rect x="62" y="14" width="4" height="4"/>
+            <rect x="34" y="22" width="4" height="4"/><rect x="38" y="22" width="4" height="4"/>
+            <rect x="50" y="22" width="4" height="4"/><rect x="58" y="22" width="4" height="4"/>
+            <rect x="6" y="34" width="4" height="4"/><rect x="14" y="34" width="4" height="4"/>
+            <rect x="22" y="34" width="4" height="4"/><rect x="30" y="34" width="4" height="4"/>
+            <rect x="38" y="34" width="4" height="4"/><rect x="50" y="34" width="4" height="4"/>
+            <rect x="62" y="34" width="4" height="4"/><rect x="70" y="34" width="4" height="4"/>
+            <rect x="78" y="34" width="4" height="4"/><rect x="86" y="34" width="4" height="4"/>
+            <rect x="6" y="42" width="4" height="4"/><rect x="18" y="42" width="4" height="4"/>
+            <rect x="26" y="42" width="4" height="4"/><rect x="34" y="42" width="4" height="4"/>
+            <rect x="46" y="42" width="4" height="4"/><rect x="58" y="42" width="4" height="4"/>
+            <rect x="66" y="42" width="4" height="4"/><rect x="78" y="42" width="4" height="4"/>
+            <rect x="10" y="50" width="4" height="4"/><rect x="22" y="50" width="4" height="4"/>
+            <rect x="34" y="50" width="4" height="4"/><rect x="42" y="50" width="4" height="4"/>
+            <rect x="54" y="50" width="4" height="4"/><rect x="66" y="50" width="4" height="4"/>
+            <rect x="74" y="50" width="4" height="4"/><rect x="86" y="50" width="4" height="4"/>
+            <rect x="6" y="58" width="4" height="4"/><rect x="14" y="58" width="4" height="4"/>
+            <rect x="30" y="58" width="4" height="4"/><rect x="42" y="58" width="4" height="4"/>
+            <rect x="50" y="58" width="4" height="4"/><rect x="62" y="58" width="4" height="4"/>
+            <rect x="78" y="58" width="4" height="4"/><rect x="90" y="58" width="4" height="4"/>
+            <rect x="18" y="66" width="4" height="4"/><rect x="30" y="66" width="4" height="4"/>
+            <rect x="38" y="66" width="4" height="4"/><rect x="50" y="66" width="4" height="4"/>
+            <rect x="58" y="66" width="4" height="4"/><rect x="74" y="66" width="4" height="4"/>
+            <rect x="86" y="66" width="4" height="4"/>
+            <rect x="34" y="78" width="4" height="4"/><rect x="46" y="78" width="4" height="4"/>
+            <rect x="54" y="78" width="4" height="4"/><rect x="66" y="78" width="4" height="4"/>
+            <rect x="78" y="78" width="4" height="4"/><rect x="86" y="78" width="4" height="4"/>
+            <rect x="34" y="86" width="4" height="4"/><rect x="42" y="86" width="4" height="4"/>
+            <rect x="58" y="86" width="4" height="4"/><rect x="70" y="86" width="4" height="4"/>
+            <rect x="82" y="86" width="4" height="4"/><rect x="90" y="86" width="4" height="4"/>
+          </g>
+        </svg>
+      </div>
+      <div class="mobile-copy">
+        <h3>Mobile Field Forms <span>via QR</span></h3>
+        <p>
+          Click <em>Mobile field form</em> on the desktop. A one-time QR appears. Your driver scans
+          it with their phone camera — <strong style="color:#e0e8f0;">no app install, no account, no PIN</strong>
+          — and starts filling the inventory or release packet directly on their phone. Photos and signatures
+          stream back into the case in real time.
+        </p>
+        <div class="mobile-tags">
+          <span class="mobile-tag">NO INSTALL</span>
+          <span class="mobile-tag">ANY PHONE</span>
+          <span class="mobile-tag">LIVE STREAM</span>
+          <span class="mobile-tag">SCAN &amp; GO</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PDF output -->
+    <div class="two-col">
+      <div class="col">
+        <div class="pdf-section">
+          <h4>📄 Custody-Grade PDF Output</h4>
+          <p>
+            One click generates a <strong>court-ready PDF</strong> — sectioned by intake, trailer, seal,
+            inventory, documentation, and release. Every photo, every signature, every timestamp. Every
+            attached document (PD reports, BOLs, IDs) appended in a tabbed addendum.
+          </p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="pdf-section">
+          <h4>🔗 Chain-of-Custody Events</h4>
+          <p>
+            Every case action — intake opened, seal applied, field session locked, packet released —
+            writes an immutable event with timestamp, actor, and source. The custody log is part of
+            the PDF. <strong>Reconstruct the entire timeline at a glance.</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>TRACE by Intellect-LE, LLC · Recovery Custody Module</span>
+      <span>Page 2 of 4</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- PAGE 3 — PRIVACY, SECURITY & THE EPHEMERAL LAYER                         -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<div class="page grad-bg">
+  <div class="page-content">
+
+    <div class="logo-bar">
+      <div class="logo-left">
+        <div class="logo-hex">
+          <svg class="hex-svg" viewBox="0 0 48 48" fill="none">
+            <polygon points="24,4 44,16 44,32 24,44 4,32 4,16" stroke="#a78bfa" stroke-width="1.5" fill="none" opacity="0.5"/>
+            <polygon points="24,10 38,18 38,30 24,38 10,30 10,18" stroke="#a78bfa" stroke-width="1" fill="none" opacity="0.6"/>
+            <circle cx="24" cy="24" r="5" fill="#a78bfa" opacity="0.95"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-text">TRACE</div>
+          <div class="logo-tag">Privacy by Architecture</div>
+          <div class="custody-mark">EPHEMERAL · ZERO-PII · LOCAL-FIRST</div>
+        </div>
+      </div>
+      <div class="logo-right">Security &amp;<br/>Privacy</div>
+    </div>
+
+    <!-- Ephemeral timeline -->
+    <div class="ephem">
+      <h3>The Ephemeral Privacy Layer <span class="badge">DEFAULT-ON</span></h3>
+      <p style="font-size:11px;color:#a0b4c8;line-height:1.55;">
+        Mobile field-form data is the most exposed piece of any custody workflow. TRACE's broker is
+        engineered so that <strong style="color:#fff;">no case identifier, no personal information,
+        and no photo</strong> ever rests on our servers for more than the few seconds it takes the
+        desktop to pull it home.
+      </p>
+      <div class="ephem-timeline">
+        <div class="et-node">
+          <div class="et-time">T = 0s</div>
+          <div class="et-dot"></div>
+          <div class="et-label">Phone Submits</div>
+          <div class="et-desc">Form &amp; photos arrive at broker, tagged only with a 16-hex session ID.</div>
+        </div>
+        <div class="et-node">
+          <div class="et-time">T ≤ 4s</div>
+          <div class="et-dot"></div>
+          <div class="et-label">Desktop Pulls</div>
+          <div class="et-desc">Local app ingests the batch into your encrypted SQLite database.</div>
+        </div>
+        <div class="et-node">
+          <div class="et-time">T &amp; +1 tick</div>
+          <div class="et-dot"></div>
+          <div class="et-label">Purge-On-Pull</div>
+          <div class="et-desc">Broker deletes rows + photo files immediately. Nothing left to leak.</div>
+        </div>
+        <div class="et-node">
+          <div class="et-time">24h TTL</div>
+          <div class="et-dot"></div>
+          <div class="et-label">Hard Backstop</div>
+          <div class="et-desc">Defensive sweep purges any orphan session. Defence in depth.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Two info boxes -->
+    <div class="two-col" style="margin-bottom:0.18in;">
+      <div class="col">
+        <div class="info-box">
+          <h4>🛡️ Anonymous by Design</h4>
+          <p>
+            The desktop never sends your <strong>case number</strong>, the vehicle owner's name, the
+            address of the scene, or any free-text label to the broker. The phone-facing screen shows
+            only <code style="font-family:'Share Tech Mono',monospace;color:var(--accent);">FIELD · XXXX</code>
+            — the last four hex of the session ID. If the broker is ever exfiltrated, there is no row
+            anywhere that links to a real case or person.
+          </p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="info-box">
+          <h4>🔐 Encrypted at Rest, Locally</h4>
+          <p>
+            Your full custody database — every case, photo, signature, and PDF — is stored locally on
+            your Windows machine in an <strong>AES-256 encrypted SQLite file</strong>. The key is
+            sealed by DPAPI to your Windows account. Lose the laptop? The disk is unreadable.
+            Renew or don't — <strong>your records stay on your machine.</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Security Architecture · At a Glance</div>
+    <div class="sec-grid">
+      <div class="sec-item">
+        <div class="sec-icon">🔒</div>
+        <div class="sec-label">Local-First Storage</div>
+        <div class="sec-desc">Case data never lives in the cloud.<br/>Your machine is the source of truth —<br/>encrypted, account-locked, yours.</div>
+      </div>
+      <div class="sec-item">
+        <div class="sec-icon">⏱️</div>
+        <div class="sec-label">Purge-On-Pull</div>
+        <div class="sec-desc">Field-form rows + photos delete<br/>the instant the desktop confirms<br/>ingest. Zero retention window.</div>
+      </div>
+      <div class="sec-item">
+        <div class="sec-icon">📝</div>
+        <div class="sec-label">Tamper-Evident Audit</div>
+        <div class="sec-desc">Every custody event is logged<br/>locally with timestamp + actor.<br/>The log ships inside the case PDF.</div>
+      </div>
+    </div>
+
+    <div class="sec-closing">
+      "We can't read your cases. We can't see your photos. We don't keep your field data. That's the architecture — not a promise."
+    </div>
+
+    <div class="page-footer">
+      <span>TRACE by Intellect-LE, LLC · Recovery Custody Module</span>
+      <span>Page 3 of 4</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- PAGE 4 — WHO IT'S FOR + CTA                                              -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<div class="page grad-bg">
+  <div class="page-content">
+
+    <div class="logo-bar">
+      <div class="logo-left">
+        <div class="logo-hex">
+          <svg class="hex-svg" viewBox="0 0 48 48" fill="none">
+            <polygon points="24,4 44,16 44,32 24,44 4,32 4,16" stroke="#a78bfa" stroke-width="1.5" fill="none" opacity="0.5"/>
+            <polygon points="24,10 38,18 38,30 24,38 10,30 10,18" stroke="#a78bfa" stroke-width="1" fill="none" opacity="0.6"/>
+            <circle cx="24" cy="24" r="5" fill="#a78bfa" opacity="0.95"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-text">TRACE</div>
+          <div class="logo-tag">Recovery Custody · Get Started</div>
+          <div class="custody-mark">DEPLOY TODAY · 30-DAY TRIAL</div>
+        </div>
+      </div>
+      <div class="logo-right">Built For Real<br/>Operators</div>
+    </div>
+
+    <!-- Feature recap -->
+    <div class="section-label">Everything In The Box</div>
+    <div class="feature-grid">
+      <div class="feature">
+        <span class="feature-check">✓</span>
+        <span class="feature-text"><strong>Recovery Case Type</strong> — purpose-built workflow separate from retail/cargo cases, with its own tab structure and PDF builder</span>
+      </div>
+      <div class="feature">
+        <span class="feature-check">✓</span>
+        <span class="feature-text"><strong>Scene + Trailer Intake</strong> — releasing officer, agency, report #, CDL, walkaround damage, mileage, plate &amp; VIN</span>
+      </div>
+      <div class="feature">
+        <span class="feature-check">✓</span>
+        <span class="feature-text"><strong>Seal of Custody</strong> — applied seal #, sealed-and-tagged photo, "as-found" condition note logged at takeover</span>
+      </div>
+      <div class="feature">
+        <span class="feature-check">✓</span>
+        <span class="feature-text"><strong>Itemized Inventory</strong> — per-item photos, declared values, damage flags, contraband flags, auto-totaled manifest</span>
+      </div>
+      <div class="feature">
+        <span class="feature-check">✓</span>
+        <span class="feature-text"><strong>Mobile Field Forms (QR)</strong> — drivers fill inventory + release on their phone. Live stream into the case. No apps.</span>
+      </div>
+      <div class="feature">
+        <span class="feature-check">✓</span>
+        <span class="feature-text"><strong>5-Step Release Wizard</strong> — claimant ID + photo, supporting docs, PD authorization, signature canvases, new seal #</span>
+      </div>
+      <div class="feature">
+        <span class="feature-check">✓</span>
+        <span class="feature-text"><strong>Evidence Vault</strong> — drag-import photos, video, and documents. Color-coded by category. Lightbox viewer.</span>
+      </div>
+      <div class="feature">
+        <span class="feature-check">✓</span>
+        <span class="feature-text"><strong>Custody-Grade PDF</strong> — single-click court-ready report with section pages, signatures, and a document addendum</span>
+      </div>
+    </div>
+
+    <!-- Who it's for -->
+    <div class="section-label">Built For</div>
+    <div class="who-grid">
+      <div class="who-item">
+        <span class="who-icon">🚛</span>
+        <span class="who-text"><strong>Towing &amp; Recovery Companies</strong> — heavy/medium-duty, accident scene, police impound, private impound</span>
+      </div>
+      <div class="who-item">
+        <span class="who-icon">📦</span>
+        <span class="who-text"><strong>Cargo Recovery Operators</strong> — trailer recoveries, sealed-load handling, multi-stop chain-of-custody</span>
+      </div>
+      <div class="who-item">
+        <span class="who-icon">🔁</span>
+        <span class="who-text"><strong>Repossession Agents</strong> — secured collateral recovery with personal-property inventory and signed release</span>
+      </div>
+      <div class="who-item">
+        <span class="who-icon">🔵</span>
+        <span class="who-text"><strong>Law Enforcement Partners</strong> — accept and verify custody handoffs with timestamped, photo-anchored evidence</span>
+      </div>
+    </div>
+
+    <!-- Data ownership -->
+    <div class="own-data-full">
+      <h3>Your Cases. Your Records. Forever.</h3>
+      <ul>
+        <li>Every case, photo, signature, and PDF lives on <strong>your Windows machine</strong> — encrypted, account-locked</li>
+        <li>If you don't renew, <strong>you keep full read access</strong> to every case you ever opened — no hostage data</li>
+        <li>The only thing that stops at renewal is the cross-company matching network — your custody records are unconditional</li>
+        <li>Built-in encrypted backup/restore — move to a new laptop in minutes without surrendering data to anyone</li>
+        <li>No per-photo upload fees. No per-case fees. No surprise &quot;export packs.&quot; Just a clean local PDF when you need it.</li>
+      </ul>
+    </div>
+
+    <!-- Two callouts side-by-side -->
+    <div class="two-col" style="margin-bottom: 0.15in;">
+      <div class="col">
+        <div class="callout-box">
+          <div class="cb-icon">⚡</div>
+          <div>
+            <div class="cb-label">30-Day Trial · Full Features</div>
+            <p>
+              Install, register, run a real recovery from intake to release. <strong style="color:#d0dae4;">No
+              credit card.</strong> No feature lockouts. If it doesn't replace your tow forms by day 30,
+              walk away — and keep everything you logged.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="callout-box cyan">
+          <div class="cb-icon">📱</div>
+          <div>
+            <div class="cb-label">Field Forms Ship in v2.0</div>
+            <p>
+              QR-driven mobile inventory + release forms are live in the current build. Every existing
+              TRACE install auto-updates — <strong style="color:#d0dae4;">no migration, no fresh install,
+              no separate license.</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA footer -->
+    <div class="cta-footer">
+      <div class="cta-left">
+        <div class="logo-hex">
+          <svg class="hex-svg" viewBox="0 0 48 48" fill="none">
+            <polygon points="24,4 44,16 44,32 24,44 4,32 4,16" stroke="#a78bfa" stroke-width="1.5" fill="none" opacity="0.5"/>
+            <polygon points="24,10 38,18 38,30 24,38 10,30 10,18" stroke="#a78bfa" stroke-width="1" fill="none" opacity="0.6"/>
+            <circle cx="24" cy="24" r="5" fill="#a78bfa" opacity="0.95"/>
+          </svg>
+        </div>
+        <div>
+          <div class="cta-brand">TRACE</div>
+          <div class="cta-company">An Intellect-LE, LLC Product</div>
+        </div>
+      </div>
+      <div class="cta-right">
+        <strong>Justin Moyer</strong><br/>
+        justin@intellect-le.com<br/>
+        (840) 232-2217 · tracetheft.com
+      </div>
+    </div>
+
+    <div class="cta-closing">"Document the custody. Defend the case. Drive on."</div>
+
+    <div class="page-footer">
+      <span>TRACE by Intellect-LE, LLC · Recovery Custody Module · v2.0</span>
+      <span>Page 4 of 4</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
