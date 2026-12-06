@@ -38,7 +38,7 @@ p{color:var(--muted)}
 .section-head h2{margin:14px 0 16px}
 .section-head.center{text-align:center;margin-left:auto;margin-right:auto}
 .section-head.center .eyebrow{justify-content:center}
-.section.alt{background:linear-gradient(180deg,var(--bg-2),var(--bg))}
+.section.alt{background:linear-gradient(180deg,rgba(11,13,36,.88),rgba(7,8,26,.92))}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:600 1rem/1 var(--font);padding:16px 24px;border-radius:12px;border:1px solid transparent;cursor:pointer;text-decoration:none;transition:transform .15s,box-shadow .2s,background .2s,border-color .2s;min-height:48px}
@@ -71,11 +71,8 @@ p{color:var(--muted)}
 
 /* hero */
 .hero{position:relative;padding:72px 0 80px;overflow:hidden;isolation:isolate}
-.hero::before{content:"";position:absolute;inset:0;z-index:-2;
-  background:radial-gradient(60% 55% at 85% 10%,rgba(255,79,163,.22),transparent 60%),radial-gradient(50% 50% at 5% 30%,rgba(34,211,238,.16),transparent 60%),var(--bg)}
-.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:60%;z-index:-1;opacity:.5;
-  background-image:linear-gradient(rgba(155,123,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(155,123,255,.16) 1px,transparent 1px);background-size:56px 56px;
-  -webkit-mask-image:linear-gradient(to top,#000 0%,transparent 90%);mask-image:linear-gradient(to top,#000 0%,transparent 90%)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(60% 55% at 85% 10%,rgba(255,79,163,.22),transparent 60%),radial-gradient(50% 50% at 5% 30%,rgba(34,211,238,.16),transparent 60%)}
 .hero-grid{display:block;text-align:center}
 .hero-copy{max-width:900px;margin:0 auto}
 .hero-copy .eyebrow{display:flex;justify-content:center}
@@ -283,3 +280,28 @@ p{color:var(--muted)}
 .retain ul{list-style:none;display:grid;gap:10px}
 .retain li{padding-left:22px;position:relative;color:var(--text);font-size:.98rem}
 .retain li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:2px;background:var(--cyan);transform:rotate(45deg);opacity:.8}
+
+
+/* TRACE Network background (canvas injected by site.js; CSS fallback if JS is off) */
+body{position:relative}
+#trace-network-bg{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:-1;
+  pointer-events:none;
+  display:block;
+}
+html.no-js body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background-image:
+    linear-gradient(rgba(155,123,255,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(155,123,255,.07) 1px,transparent 1px);
+  background-size:56px 56px;
+  opacity:.5;
+}
